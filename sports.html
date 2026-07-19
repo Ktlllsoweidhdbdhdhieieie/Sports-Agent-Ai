@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProPredict AI — Sports Prediction Hub</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --card: #1a2235;
+    --border: #1f2f4a;
+    --accent: #3b82f6;
+    --accent2: #8b5cf6;
+    --green: #10b981;
+    --orange: #f59e0b;
+    --red: #ef4444;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --dim: #64748b;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,14,26,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+  .nav-links { display: flex; gap: 1.8rem; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 500; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta { background: var(--accent); color: #fff; border: none; padding: 7px 18px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+
+  /* HERO */
+  .hero { max-width: 960px; margin: 0 auto; padding: 80px 2rem 60px; text-align: center; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.3);
+    color: var(--accent); padding: 4px 14px; border-radius: 99px;
+    font-size: 0.78rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 24px;
+  }
+  .hero h1 { font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 800; letter-spacing: -1.5px; line-height: 1.15; margin-bottom: 20px; }
+  .hero h1 span { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero p { color: var(--muted); font-size: 1.05rem; max-width: 560px; margin: 0 auto 36px; }
+  .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: none; padding: 12px 28px; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+  .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); padding: 12px 28px; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+
+  /* STATS */
+  .stats-bar { background: var(--card); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 20px 2rem; }
+  .stats-inner { max-width: 960px; margin: 0 auto; display: flex; justify-content: space-around; flex-wrap: wrap; gap: 16px; }
+  .stat { text-align: center; }
+  .stat-value { font-size: 1.7rem; font-weight: 800; background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+
+  /* SECTIONS */
+  section { max-width: 960px; margin: 0 auto; padding: 60px 2rem; }
+  .section-title { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .section-sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 32px; }
+
+  /* PREDICTION CARDS */
+  .pred-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .pred-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; position: relative; overflow: hidden; }
+  .pred-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .pred-sport { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--accent); margin-bottom: 10px; }
+  .pred-match { font-size: 1rem; font-weight: 700; margin-bottom: 14px; line-height: 1.3; }
+  .pred-meta { display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 0.8rem; color: var(--muted); }
+  .confidence-bar-wrap { margin-bottom: 12px; }
+  .confidence-label { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); margin-bottom: 5px; }
+  .confidence-bar { height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .confidence-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--green)); }
+  .pred-pick { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25); color: var(--green); border-radius: 8px; padding: 8px 12px; font-size: 0.82rem; font-weight: 700; }
+  .pred-pick.draw { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.25); color: var(--orange); }
+
+  .live-dot { width: 7px; height: 7px; background: var(--red); border-radius: 50%; display: inline-block; animation: pulse 1.4s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* TABS */
+  .tabs { display: flex; gap: 8px; margin-bottom: 28px; flex-wrap: wrap; }
+  .tab { background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 7px 18px; border-radius: 99px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* FEATURES */
+  .feat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .feat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px 18px; text-align: center; }
+  .feat-icon { width: 44px; height: 44px; border-radius: 12px; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .feat-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 6px; }
+  .feat-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+
+  /* LEADERBOARD */
+  .leaderboard { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .lb-header { display: grid; grid-template-columns: 40px 1fr 80px 80px 80px; padding: 12px 20px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--dim); border-bottom: 1px solid var(--border); }
+  .lb-row { display: grid; grid-template-columns: 40px 1fr 80px 80px 80px; padding: 13px 20px; align-items: center; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+  .lb-row:last-child { border-bottom: none; }
+  .lb-row:nth-child(even) { background: rgba(255,255,255,0.02); }
+  .lb-rank { font-weight: 800; color: var(--dim); }
+  .lb-rank.gold { color: #f59e0b; } .lb-rank.silver { color: #94a3b8; } .lb-rank.bronze { color: #b45309; }
+  .lb-name { font-weight: 600; }
+  .lb-sport { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+  .lb-acc { color: var(--green); font-weight: 700; }
+  .lb-streak { color: var(--orange); font-weight: 700; }
+
+  /* STEPS */
+  .steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .step { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px 18px; }
+  .step-num { width: 34px; height: 34px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 800; margin-bottom: 14px; }
+  .step-title { font-size: 0.92rem; font-weight: 700; margin-bottom: 6px; }
+  .step-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+
+  /* FOOTER */
+  footer { border-top: 1px solid var(--border); padding: 28px 2rem; text-align: center; color: var(--dim); font-size: 0.78rem; }
+  footer a { color: var(--muted); text-decoration: none; margin: 0 8px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    ProPredict <span style="color:var(--accent)">AI</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#predictions">Predictions</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#leaderboard">Leaderboard</a></li>
+    <li><a href="#how">How It Works</a></li>
+  </ul>
+  <button class="nav-cta">Get Started Free</button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge"><span class="live-dot"></span> AI-Powered · Live Predictions</div>
+  <h1>Predict Smarter,<br><span>Win Consistently</span></h1>
+  <p>Harness machine learning, real-time data, and expert analytics to get edge-leading sports predictions across all major leagues.</p>
+  <div class="hero-actions">
+    <button class="btn-primary">Start Predicting Now</button>
+    <button class="btn-outline">View Today's Picks</button>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat"><div class="stat-value">87.4%</div><div class="stat-label">Prediction Accuracy</div></div>
+    <div class="stat"><div class="stat-value">50K+</div><div class="stat-label">Active Users</div></div>
+    <div class="stat"><div class="stat-value">1.2M+</div><div class="stat-label">Predictions Made</div></div>
+    <div class="stat"><div class="stat-value">12</div><div class="stat-label">Sports Covered</div></div>
+    <div class="stat"><div class="stat-value">24/7</div><div class="stat-label">AI Always Online</div></div>
+  </div>
+</div>
+
+<!-- LIVE PREDICTIONS -->
+<section id="predictions">
+  <div class="section-title">Today's Top Predictions</div>
+  <div class="section-sub">AI-generated picks updated in real-time · <span class="live-dot"></span> Live</div>
+  <div class="tabs">
+    <div class="tab active">All Sports</div>
+    <div class="tab">⚽ Football</div>
+    <div class="tab">🏀 Basketball</div>
+    <div class="tab">🎾 Tennis</div>
+    <div class="tab">🏏 Cricket</div>
+    <div class="tab">🏈 NFL</div>
+  </div>
+  <div class="pred-grid">
+    <div class="pred-card">
+      <div class="pred-sport">⚽ Premier League</div>
+      <div class="pred-match">Manchester City vs Arsenal</div>
+      <div class="pred-meta"><span>Today · 20:45 GMT</span><span>H2H: 6W 2D 2L</span></div>
+      <div class="confidence-bar-wrap">
+        <div class="confidence-label"><span>Confidence</span><span>82%</span></div>
+        <div class="confidence-bar"><div class="confidence-fill" style="width:82%"></div></div>
+      </div>
+      <div class="pred-pick">✔ Man City Win (1X2)</div>
+    </div>
+    <div class="pred-card">
+      <div class="pred-sport">🏀 NBA</div>
+      <div class="pred-match">LA Lakers vs Golden State Warriors</div>
+      <div class="pred-meta"><span>Today · 22:30 EST</span><span>O/U: 228.5</span></div>
+      <div class="confidence-bar-wrap">
+        <div class="confidence-label"><span>Confidence</span><span>75%</span></div>
+        <div class="confidence-bar"><div class="confidence-fill" style="width:75%"></div></div>
+      </div>
+      <div class="pred-pick">✔ Over 228.5 Points</div>
+    </div>
+    <div class="pred-card">
+      <div class="pred-sport">🎾 ATP Tour</div>
+      <div class="pred-match">Djokovic vs Alcaraz — SF</div>
+      <div class="pred-meta"><span>Today · 14:00 CET</span><span>Surface: Clay</span></div>
+      <div class="confidence-bar-wrap">
+        <div class="confidence-label"><span>Confidence</span><span>69%</span></div>
+        <div class="confidence-bar"><div class="confidence-fill" style="width:69%"></div></div>
+      </div>
+      <div class="pred-pick draw">~ Alcaraz in 5 Sets</div>
+    </div>
+    <div class="pred-card">
+      <div class="pred-sport">🏈 NFL</div>
+      <div class="pred-match">Kansas City Chiefs vs Baltimore Ravens</div>
+      <div class="pred-meta"><span>Sunday · 18:20 EST</span><span>Spread: -3.5</span></div>
+      <div class="confidence-bar-wrap">
+        <div class="confidence-label"><span>Confidence</span><span>78%</span></div>
+        <div class="confidence-bar"><div class="confidence-fill" style="width:78%"></div></div>
+      </div>
+      <div class="pred-pick">✔ Chiefs -3.5</div>
+    </div>
+    <div class="pred-card">
+      <div class="pred-sport">🏏 IPL</div>
+      <div class="pred-match">Mumbai Indians vs Chennai Super Kings</div>
+      <div class="pred-meta"><span>Tomorrow · 19:30 IST</span><span>Venue: Wankhede</span></div>
+      <div class="confidence-bar-wrap">
+        <div class="confidence-label"><span>Confidence</span><span>71%</span></div>
+        <div class="confidence-bar"><div class="confidence-fill" style="width:71%"></div></div>
+      </div>
+      <div class="pred-pick">✔ MI Win (Home Advantage)</div>
+    </div>
+    <div class="pred-card">
+      <div class="pred-sport">⚽ Champions League</div>
+      <div class="pred-match">Real Madrid vs Bayern Munich</div>
+      <div class="pred-meta"><span>Wednesday · 21:00 CET</span><span>H2H: 5W 1D 4L</span></div>
+      <div class="confidence-bar-wrap">
+        <div class="confidence-label"><span>Confidence</span><span>66%</span></div>
+        <div class="confidence-bar"><div class="confidence-fill" style="width:66%"></div></div>
+      </div>
+      <div class="pred-pick draw">~ BTTS + Over 2.5</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" style="background:var(--surface); max-width:100%; border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:60px 0;">
+  <div style="max-width:960px; margin:0 auto; padding:0 2rem;">
+    <div class="section-title">Why ProPredict AI?</div>
+    <div class="section-sub">Built on data science, powered by deep learning</div>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(59,130,246,0.12); color:var(--accent)">🧠</div>
+        <div class="feat-title">Deep Learning Models</div>
+        <div class="feat-desc">Trained on 10+ years of historical match data for every major league.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(16,185,129,0.12); color:var(--green)">⚡</div>
+        <div class="feat-title">Real-Time Updates</div>
+        <div class="feat-desc">Odds, injuries, lineup changes & weather — all factored in instantly.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(139,92,246,0.12); color:var(--accent2)">📊</div>
+        <div class="feat-title">Advanced Analytics</div>
+        <div class="feat-desc">xG, PPDA, ELO ratings, Elo momentum, and 200+ custom metrics.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(245,158,11,0.12); color:var(--orange)">🎯</div>
+        <div class="feat-title">Multi-Market Picks</div>
+        <div class="feat-desc">1X2, BTTS, Over/Under, Asian Handicap, Player Props, and more.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(239,68,68,0.12); color:var(--red)">🔔</div>
+        <div class="feat-title">Instant Alerts</div>
+        <div class="feat-desc">Push notifications for high-confidence picks before kick-off.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:rgba(59,130,246,0.12); color:var(--accent)">🤖</div>
+        <div class="feat-title">AI Chat Agent</div>
+        <div class="feat-desc">Ask our AI agent anything about matches, odds, or strategies.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEADERBOARD -->
+<section id="leaderboard">
+  <div class="section-title">Top Predictors This Month</div>
+  <div class="section-sub">Community leaderboard — track who's hot right now</div>
+  <div class="leaderboard">
+    <div class="lb-header">
+      <div>#</div><div>Predictor</div><div style="text-align:center">Tips</div><div style="text-align:center">Accuracy</div><div style="text-align:center">Streak</div>
+    </div>
+    <div class="lb-row">
+      <div class="lb-rank gold">🥇</div>
+      <div><div class="lb-name">StatKing99</div><div class="lb-sport">Football · NBA</div></div>
+      <div style="text-align:center;color:var(--muted)">142</div>
+      <div style="text-align:center" class="lb-acc">91.2%</div>
+      <div style="text-align:center" class="lb-streak">🔥 22</div>
+    </div>
+    <div class="lb-row">
+      <div class="lb-rank silver">🥈</div>
+      <div><div class="lb-name">BetWizard_X</div><div class="lb-sport">NFL · Tennis</div></div>
+      <div style="text-align:center;color:var(--muted)">98</div>
+      <div style="text-align:center" class="lb-acc">88.7%</div>
+      <div style="text-align:center" class="lb-streak">🔥 15</div>
+    </div>
+    <div class="lb-row">
+      <div class="lb-rank bronze">🥉</div>
+      <div><div class="lb-name">DataDrivenFC</div><div class="lb-sport">Football</div></div>
+      <div style="text-align:center;color:var(--muted)">211</div>
+      <div style="text-align:center" class="lb-acc">85.4%</div>
+      <div style="text-align:center" class="lb-streak">🔥 11</div>
+    </div>
+    <div class="lb-row">
+      <div class="lb-rank">4</div>
+      <div><div class="lb-name">QuantEdge</div><div class="lb-sport">Cricket · NBA</div></div>
+      <div style="text-align:center;color:var(--muted)">76</div>
+      <div style="text-align:center" class="lb-acc">83.1%</div>
+      <div style="text-align:center" class="lb-streak">7</div>
+    </div>
+    <div class="lb-row">
+      <div class="lb-rank">5</div>
+      <div><div class="lb-name">OddsHunter</div><div class="lb-sport">Football · NFL</div></div>
+      <div style="text-align:center;color:var(--muted)">185</div>
+      <div style="text-align:center" class="lb-acc">80.9%</div>
+      <div style="text-align:center" class="lb-streak">4</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" style="background:var(--surface); max-width:100%; border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:60px 0;">
+  <div style="max-width:960px; margin:0 auto; padding:0 2rem;">
+    <div class="section-title">How It Works</div>
+    <div class="section-sub">Get your first prediction in under 60 seconds</div>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-title">Create Your Account</div><div class="step-desc">Sign up free — no credit card required. Set your preferred sports and leagues.</div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-title">Browse Predictions</div><div class="step-desc">Explore today's AI picks with full breakdowns, odds context, and confidence scores.</div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-title">Ask the AI Agent</div><div class="step-desc">Use the chat widget in the corner to drill deeper — ask about form, injuries, or value bets.</div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-title">Track & Improve</div><div class="step-desc">Monitor your prediction history and refine your strategy using performance insights.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- DISCLAIMER -->
+<section style="padding:30px 2rem; text-align:center;">
+  <p style="color:var(--dim); font-size:0.78rem; max-width:640px; margin:0 auto;">
+    ⚠️ <strong style="color:var(--muted)">Responsible Use:</strong> ProPredict AI provides data-driven analysis for informational purposes only. Predictions do not guarantee outcomes. Always gamble responsibly and within your means.
+  </p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div style="margin-bottom:10px; font-weight:700; color:var(--muted)">ProPredict AI</div>
+  <div>
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms of Service</a>
+    <a href="#">Contact</a>
+    <a href="#">Blog</a>
+  </div>
+  <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border); color:var(--dim); font-size:0.72px;">
+    © 2025 ProPredict AI. All rights reserved.
+  </div>
+</footer>
+
+<!-- TAB SWITCHER -->
+<script>
+  document.querySelectorAll('.tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+    });
+  });
+</script>
+
+<script>
+  window.wxOConfiguration = {
+    orchestrationID: "undefined",
+    hostURL: "https://au-syd.watson-orchestrate.cloud.ibm.com",
+    rootElementID: "root",
+    deploymentPlatform: "ibmcloud",
+    crn: "crn:v1:bluemix:public:watsonx-orchestrate:au-syd:a/4f515ac01e354265b90f32771b9d83e2:f7c3be88-6c33-4f1b-bb55-04e7ecb5a64d::",
+    chatOptions: {
+        agentId: "4fe583d1-bd5a-42a7-b28e-148a37b88aeb", 
+    }
+  };
+  setTimeout(function () {
+    const script = document.createElement('script');
+    script.src = `${window.wxOConfiguration.hostURL}/wxochat/wxoLoader.js?embed=true`;
+    script.addEventListener('load', function () {
+        wxoLoader.init();
+    });
+    document.head.appendChild(script);
+  }, 0);                     
+</script>
+
+</body>
+</html>
